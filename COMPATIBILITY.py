@@ -562,7 +562,7 @@ PROGRAM DATA SCHEMA NOTES  (test_compatibility.py)
 #                      2.14.0).
 #   python_linux_only  Python versions present ONLY in Linux wheels (see P14). Filtered
 #                      out when the platform toggle is set to Windows. "python" and this
-#                      field were swept against every index's wheel tags on 2026-11-11:
+#                      field were swept against every index's wheel tags on 2026-11-29:
 #                      89/89 cells, uniform across monikers (class 4).
 #   triton_no_python   OPTIONAL. Pythons the row's torch supports but its pinned triton
 #                      does not: no triton (Linux) or triton-windows (Windows) wheel
@@ -587,8 +587,8 @@ PROGRAM DATA SCHEMA NOTES  (test_compatibility.py)
 #                      and no sdist (re-checked 2026-10-30). download.pytorch.org/whl/
 #                      triton/ does carry cp315 wheels for 3.7.1 and 3.8.0, but the
 #                      emitted Linux command installs triton from PyPI, so the list is
-#                      right for the command the program emits. Class 5 (245 wheels'
-#                      PEP 658 metadata, both platforms) swept clean 2026-11-15.
+#                      right for the command the program emits. Class 5 (14 pins, 220
+#                      PEP 658 metadata reads, both platforms) swept clean 2026-12-03.
 #                      RE-CHECK TRIGGER: a new 3.7.x/3.8.x build with a 3.15 wheel on
 #                      PyPI or for Windows, and every new torch release (re-read its
 #                      marker). The triton line stays on PyPI by owner decision; see
@@ -733,10 +733,10 @@ Torch and CUDA Compatibility
   Windows AND Linux wheels (verified HTTP 200) and are NOT excluded from the Windows build.
 * CUDA 11.8.0 is the scope floor. torch 2.6.0/2.7.x also build for older CUDA in some
   channels; anything below 11.8 is deliberately out of scope (see VERSION SCOPE POLICY).
-* Re-verified: Windows availability for all 47 rows on 2026-10-31 (class 1); the cuDNN
+* Re-verified: Windows availability for all 47 rows on 2026-11-29 (class 1); the cuDNN
   column from each wheel's own metadata on 2026-11-17, 47/47 (class 3); the Windows
-  wheels' bundled cuDNN on 2026-11-09, 42/42 rows (class 2); the generated install
-  commands on 2026-11-07, 461 command blocks, 0 failures (class 9).
+  wheels' bundled cuDNN on 2026-11-27 (class 2); the generated install commands on
+  2026-11-25 (class 9).
 
 # GPU architecture notes (torch 2.11.0+):
 #   - Volta (SM 7.0, e.g. V100) support was removed from cu128 and cu129 builds
@@ -1037,9 +1037,9 @@ cuDNN & CUDA
   >= 615.71.09 (CUDA 13.x build, as of cuDNN 9.26.0; it was >= 580.65.06
   through 9.25.1). NVIDIA gives ONE value for the whole 13.0-13.5 row, so it
   does not say whether a 580-series driver still works for 13.0-13.3.
-* Recommended for tuning heuristics: cuDNN 9.28.1 + CUDA 13.5 (Linux).
+* Recommended for tuning heuristics: cuDNN 9.29.0 + CUDA 13.5 (Linux).
   (Verbatim from the support matrix: "For best performance, the recommended
-  configuration is cuDNN 9.28.1 with CUDA 13.5. This is the configuration used
+  configuration is cuDNN 9.29.0 with CUDA 13.5. This is the configuration used
   for tuning heuristics.")
 * The 13.x row now reaches 13.5: the toolkit list is "13.5 13.4.1 13.4 13.3 13.2 13.1
   13.0" and "Supports static linking?" is 13.5 alone (measured 2026-11-20 on 9.28.1;
@@ -1066,7 +1066,7 @@ cuDNN & CUDA
   which values changed in the new release and separates a real change from an old
   value that was misread. Parse the table <td> by <td>: flattened to text, the
   static-linking and compute-capability columns read like extra CUDA toolkit versions.
-* current cuDNN release as of last check: 9.28.1.4 (2026-11-06 to 11-09, cu12 and cu13, not yanked)
+* current cuDNN release as of last check: 9.29.0.40 (2026-12-02, cu12 and cu13, not yanked)
   NOTE: 9.25.0.15 exists on PyPI but every file is YANKED — not a valid "latest".
   9.25.1.1 was the fixed republish of that yanked build. torch 2.14.0 and 2.14.1
   both pin 9.24.0.43 for cu130/cu132 and 9.10.2.21 for cu126. torch 2.15.0 pins
@@ -1402,7 +1402,7 @@ WINDOWS Flash Attention 2
 # The build-wheels.yml also builds Linux wheels (ubuntu-22.04), but those are separate
 # from the official Dao-AILab Linux FA2 wheels built via publish.yml.
 #
-# LAST VERIFIED: November 19, 2026 (rows swept 2026-11-13, class 6) — still v2.8.3 (17 assets, published 2025-08-16);
+# LAST VERIFIED: December 3, 2026 (rows swept 2026-12-01, class 6) — still v2.8.3 (17 assets, published 2025-08-16);
 # no newer kingbri1 release exists. Data below re-confirmed unchanged.
 # Windows FA2 compatibility data may be outdated. The table below was last verified
 # against release assets on the date above. Check kingbri1/flash-attention releases
@@ -1528,7 +1528,7 @@ Xformers
   — that is expected, not a defect.
 * The xformers list is complete from the 0.0.29.post2 floor onward (audited 2026-08-29).
 * xformers and bitsandbytes matrix values (torch, CUDA, FA2 range, Python) re-derived
-  2026-11-01: 85/85 cells, 0 mismatches (class 8).
+  2026-11-23: 0 mismatches (class 8).
 
 
 **************
@@ -1713,11 +1713,17 @@ Transformers
 **************
 
 # Added 2026-11-22 by owner decision. PyPI package transformers, 5.x only, from 5.0.0.
-# ONE ROW PER MINOR, holding that minor's LAST PATCH. Requirements have only ever changed at
-# a .0 release (checked across all 44 stable 5.x releases), so the last patch speaks for
-# its minor. When a new patch of the newest minor appears, replace that row's version.
+# ONE ROW PER MINOR, holding that minor's LAST PATCH. torch and python have only ever changed
+# at a .0 release (checked across all 47 stable 5.x releases, 2026-12-03). peft HAS changed at
+# a patch (5.10.4 and 5.12.1 raised it to 0.19.0) and is NOT monotonic (5.11.0 and 5.12.0 need
+# only 0.18.2). Holding the last patch is still right, but never infer a patch's requirements
+# from its minor's .0 release. When a new patch of a minor appears, replace that row's version
+# and re-read its peft floor.
 #
-# GROUND TRUTH, two sources that must agree:
+# GROUND TRUTH. For torch and python the two sources below must agree. For peft, the ONLY
+# authority is MIN_PEFT_VERSION (it is what the runtime check enforces); the dependency table
+# reads lower on 5.6.0-5.12.0 and gave six wrong rows until 2026-12-03. Read all of it from
+# the release's WHEEL on PyPI, which also covers the releases that have no git tag:
 #   1. PyPI metadata per release: requires_python, and the "torch" extra in requires_dist.
 #        https://pypi.org/pypi/transformers/{VER}/json
 #   2. The release's own source: "torch", "python" and "peft" in
@@ -1734,7 +1740,8 @@ Transformers
 +--------------+------------+----------+-----------+---------+
 | Transformers | Released   | torch >= | Python >= | peft >= |
 +--------------+------------+----------+-----------+---------+
-| v5.24.0      | 2026-11-21 | 2.6      | 3.11      | 0.22.0  |
+| v5.25.1      | 2026-12-02 | 2.6      | 3.11      | 0.22.0  |
+| v5.24.1      | 2026-11-24 | 2.6      | 3.11      | 0.22.0  |
 | v5.23.0      | 2026-11-13 | 2.6      | 3.11      | 0.20.0  |
 | v5.22.2      | 2026-11-06 | 2.6      | 3.11      | 0.20.0  |
 | v5.21.1      | 2026-10-29 | 2.6      | 3.11      | 0.20.0  |
@@ -1747,12 +1754,12 @@ Transformers
 | v5.14.1      | 2026-07-16 | 2.4      | 3.10      | 0.19.1  |
 | v5.13.1      | 2026-07-11 | 2.4      | 3.10      | 0.19.1  |
 | v5.12.1      | 2026-06-15 | 2.4      | 3.10      | 0.19.0  |
-| v5.11.0      | 2026-06-10 | 2.4      | 3.10      | 0.18.0  |
-| v5.10.4      | 2026-06-15 | 2.4      | 3.10      | 0.18.0  |
-| v5.9.0       | 2026-05-20 | 2.4      | 3.10      | 0.18.0  |
-| v5.8.1       | 2026-05-13 | 2.4      | 3.10      | 0.18.0  |
-| v5.7.0       | 2026-04-28 | 2.4      | 3.10      | 0.18.0  |
-| v5.6.2       | 2026-04-23 | 2.4      | 3.10      | 0.18.0  |
+| v5.11.0      | 2026-06-10 | 2.4      | 3.10      | 0.18.2  |
+| v5.10.4      | 2026-06-15 | 2.4      | 3.10      | 0.19.0  |
+| v5.9.0       | 2026-05-20 | 2.4      | 3.10      | 0.18.2  |
+| v5.8.1       | 2026-05-13 | 2.4      | 3.10      | 0.18.2  |
+| v5.7.0       | 2026-04-28 | 2.4      | 3.10      | 0.18.2  |
+| v5.6.2       | 2026-04-23 | 2.4      | 3.10      | 0.18.2  |
 | v5.5.4       | 2026-04-13 | 2.4      | 3.10      | 0.18.0  |
 | v5.4.0       | 2026-03-27 | 2.4      | 3.10      | 0.18.0  |
 | v5.3.0       | 2026-03-04 | 2.4      | 3.10      | 0.18.0  |
@@ -1763,13 +1770,14 @@ Transformers
 * With the torch floor at 2.6.0, torch_min decides no cell today: every tracked torch meets
   2.6. Python decides them: 3.9 rows get nothing, 3.10 rows stop at 5.20.2, 3.11 and up get
   everything. The next torch_min bump will start removing releases from the oldest torch rows.
-* Verified 2026-11-22: every row on both platforms against live PyPI (0 mismatches), 12
-  distinct install commands resolved (Python 3.15 included), 292 download wheels resolved.
+* Verified 2026-12-03 from the wheels of all 47 stable 5.x releases: torch_min and python_min
+  agree with PyPI metadata on every one; peft_min is MIN_PEFT_VERSION on all 26 rows (six
+  rows corrected that day). Every cell and install line re-checked against live PyPI (class 11).
 #
 # TRAPS:
-#   - Not every release has a git tag. 5.10.4 is on PyPI with no v5.10.4 tag, so the raw
-#     source URL 404s. Read PyPI metadata for that release and the source of the previous
-#     patch. A 404 there is not evidence the release is fake.
+#   - Not every release has a git tag. 5.10.4 and 5.21.0 are on PyPI with no tag, so their
+#     raw source URLs 404. Read the wheel. Do not fall back to the previous patch's source:
+#     5.10.2 says peft 0.18.2 where 5.10.4 says 0.19.0. A 404 is not evidence of a fake release.
 #   - requires_dist lists torch only under the "torch" extra. A parser that skips lines
 #     carrying "extra ==" finds no torch requirement at all.
 #   - 4.x is out of scope (floor 5.0.0), which is why Python 3.9 rows are empty.

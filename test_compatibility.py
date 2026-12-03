@@ -27,7 +27,7 @@ class CompatibilityData:
                     "\"CUDA (torch-tested)\" is the exact version PyTorch built against.",
                 ]),
                 ("FLASH ATTENTION 2", [
-                    "Windows — kingbri1/flash-attention; verified Nov 19 2026 (still v2.8.3).",
+                    "Windows — kingbri1/flash-attention; verified Dec 3 2026 (still v2.8.3).",
                     "Linux — Dao-AILab: cu12 wheels plus select cu13 cp312 wheels.",
                     "2.8.3.post2 (security fixes) and .post1 cover FEWER combos than 2.8.3 — none for torch 2.10.0 or 2.9.x+CUDA 12.x; post2 has no CUDA 13 wheels.",
                 ]),
@@ -177,7 +177,7 @@ class CompatibilityData:
         # Windows Flash Attention 2 compatibility data
         # Ground truth: release assets from https://github.com/kingbri1/flash-attention/releases
         # Build matrix: build-wheels.yml (workflow_dispatch, manually triggered)
-        # LAST VERIFIED: November 19, 2026 — re-confirmed still v2.8.3; no newer release
+        # LAST VERIFIED: December 3, 2026 — re-confirmed still v2.8.3; no newer release
         # CUDA values here match the torch_cuda entries (for matching), not the FA2 build CUDA.
         self.flash_attention = [
             {"fa2": "2.8.3", "python": "3.10", "torch": "2.9.1", "cuda": "12.8.1", "assumed": True},
@@ -322,7 +322,7 @@ class CompatibilityData:
         # FA2 Windows wheel availability: (fa2_version, cu_moniker, torch_build_version) -> [python_versions]
         # Used to construct download URLs from https://github.com/kingbri1/flash-attention/releases
         # Ground truth: build-wheels.yml from kingbri1/flash-attention (main branch)
-        # LAST VERIFIED: November 19, 2026 — still v2.8.3 (17 assets); check releases for newer wheels
+        # LAST VERIFIED: December 3, 2026 — still v2.8.3 (17 assets); check releases for newer wheels
         self.fa2_windows_wheels = {
             ("2.8.3", "cu124", "2.6.0"): ["3.11"],
             ("2.8.3", "cu128", "2.7.0"): ["3.10", "3.11", "3.12", "3.13"],
@@ -439,7 +439,8 @@ class CompatibilityData:
         ]
 
         self.transformers = [
-            {"transformers": "5.24.0", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
+            {"transformers": "5.25.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
+            {"transformers": "5.24.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
             {"transformers": "5.23.0", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.20.0"},
             {"transformers": "5.22.2", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.20.0"},
             {"transformers": "5.21.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.20.0"},
@@ -452,12 +453,12 @@ class CompatibilityData:
             {"transformers": "5.14.1", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.19.1"},
             {"transformers": "5.13.1", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.19.1"},
             {"transformers": "5.12.1", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.19.0"},
-            {"transformers": "5.11.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
-            {"transformers": "5.10.4", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
-            {"transformers": "5.9.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
-            {"transformers": "5.8.1", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
-            {"transformers": "5.7.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
-            {"transformers": "5.6.2", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
+            {"transformers": "5.11.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.2"},
+            {"transformers": "5.10.4", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.19.0"},
+            {"transformers": "5.9.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.2"},
+            {"transformers": "5.8.1", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.2"},
+            {"transformers": "5.7.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.2"},
+            {"transformers": "5.6.2", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.2"},
             {"transformers": "5.5.4", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
             {"transformers": "5.4.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
             {"transformers": "5.3.0", "torch_min": "2.4", "python_min": "3.10", "peft_min": "0.18.0"},
