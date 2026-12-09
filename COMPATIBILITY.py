@@ -734,7 +734,7 @@ Torch and CUDA Compatibility
 * CUDA 11.8.0 is the scope floor. torch 2.6.0/2.7.x also build for older CUDA in some
   channels; anything below 11.8 is deliberately out of scope (see VERSION SCOPE POLICY).
 * Re-verified: Windows availability for all 47 rows on 2026-11-29 (class 1); the cuDNN
-  column from each wheel's own metadata on 2026-11-17, 47/47 (class 3); the Windows
+  column from each wheel's own metadata on 2026-12-05, 47/47 (class 3); the Windows
   wheels' bundled cuDNN on 2026-11-27 (class 2); the generated install commands on
   2026-11-25 (class 9).
 
@@ -854,9 +854,9 @@ Torch and CUDA Compatibility
 
 # "Metapackage" component versions per CUDA release version.
 # Row-per-version (was column-per-version; transposed once the list grew past ~12).
-# COMPLETE for every CUDA release from 11.8.0 onward (41 versions as of 2026-11-06).
+# COMPLETE for every CUDA release from 11.8.0 onward (42 versions as of 2026-12-09).
 # Every value was generated directly from the redistribution JSONs and re-verified
-# (450 values, 0 mismatches, 2026-11-19; class 7). Regenerate rather than hand-edit —
+# (461 values, 0 mismatches, 2026-12-09; class 7). Regenerate rather than hand-edit —
 # see the enumerate command in GROUND TRUTH SOURCES.
 # There is no 12.7.x — NVIDIA never released it. 11.8.0 shows "-" for nvjitlink
 # because nvJitLink did not exist until CUDA 12.0.
@@ -904,6 +904,7 @@ Torch and CUDA Compatibility
 | 13.4.2 | 13.4.92  | 13.4.92  | 13.4.92  | 13.4.92  | 13.8.0.4   | 12.4.0.43  | 10.4.4.72  | 12.3.4.7   | 12.8.6.72  | 13.4.92  | 13.4.92   |
 | 13.4.3 | 13.4.92  | 13.4.92  | 13.4.92  | 13.4.92  | 13.8.0.4   | 12.4.0.43  | 10.4.4.72  | 12.3.5.3   | 12.8.6.72  | 13.4.92  | 13.4.92   |
 | 13.5.0 | 13.5.37  | 13.5.37  | 13.5.37  | 13.5.25  | 13.10.0.20 | 12.5.0.14  | 10.4.5.25  | 12.4.1.2   | 12.9.4.2   | 13.5.25  | 13.5.37   |
+| 13.5.1 | 13.5.79  | 13.5.76  | 13.5.79  | 13.5.76  | 13.11.0.59 | 12.5.0.65  | 10.4.5.76  | 12.4.2.4   | 12.9.8.2   | 13.5.76  | 13.5.79   |
 +--------+----------+----------+----------+----------+------------+------------+------------+------------+------------+----------+-----------+
 * Obtained from: https://developer.download.nvidia.com/compute/cuda/redist/redistrib_{X.Y.Z}.json
 * Human-readable cross-check: https://docs.nvidia.com/cuda/archive/{X.Y.Z}/cuda-toolkit-release-notes/index.html
@@ -1473,7 +1474,7 @@ Xformers
 #     Each mslk targets one torch release (table below). On a mismatch xformers still
 #     works on CUDA but in mslk's slower python-only mode, with a warning (release
 #     notes). The program marks those rows and pins the matching mslk where one exists.
-#   - The program's mslk[] list must equal the table below. Verified 2026-11-20: every
+#   - The program's mslk[] list must equal the table below. Re-swept 2026-12-09, 30/30 cells. Verified 2026-11-20: every
 #     row on both platforms against the live listings, 123 install commands resolved.
 # mslk wheels, x86_64, measured from the index listings 2026-11-20:
 +-------+--------+----------------------------------------+--------------+
@@ -1640,7 +1641,9 @@ ONNX Runtime GPU
 #   2. Each release's own requires_dist "cuda"/"cudnn" extras (from 1.21.0): the CUDA major
 #      it was built for. 1.21.0-1.26.0 name nvidia-*-cu12 ~=12.0; 1.27.0 names
 #      nvidia-*-cu13 ~=13.0; 1.28.0 on name nvidia-cuda-runtime ~=13.0 (no -cu13 suffix)
-#      and nvidia-cudnn-cu13 ~=9.0.
+#      and nvidia-cudnn-cu13 ~=9.0. Read the major ONLY from nvidia-cuda-nvrtc,
+#      nvidia-cuda-runtime and nvidia-cudnn: nvidia-cufft ~=12.0 and nvidia-curand ~=10.0 are
+#      those libraries' own versions and appear unchanged in CUDA 13 builds.
 #        https://pypi.org/pypi/onnxruntime-gpu/{VER}/json
 #   3. The wheel itself: the NEEDED entries of capi/libonnxruntime_providers_cuda.so in a
 #      Linux wheel (libcudart.so.12 through 1.26.0, libcudart.so.13 from 1.27.0). Read by
@@ -1689,6 +1692,8 @@ ONNX Runtime GPU
   program treats those as any CUDA 12.
 * The install line is `pip install onnxruntime-gpu=={newest}` from PyPI, with a comment to
   import torch first. onnxruntime.preload_dlls() exists from 1.21.0.
+* Re-swept 2026-12-09 (class 10): 21 releases, 42 Python cells, the CUDA major of each from
+  requires_dist and from the wheels at the 1.26.0/1.27.0 boundary, 245 derived cells, 0 mismatches.
 * Verified 2026-11-22: every row on both platforms against live PyPI (0 mismatches), 28
   distinct install commands resolved, 168 download wheels resolved, older cells unchanged.
 #
@@ -1714,7 +1719,7 @@ Transformers
 
 # Added 2026-11-22 by owner decision. PyPI package transformers, 5.x only, from 5.0.0.
 # ONE ROW PER MINOR, holding that minor's LAST PATCH. torch and python have only ever changed
-# at a .0 release (checked across all 47 stable 5.x releases, 2026-12-03). peft HAS changed at
+# at a .0 release (checked across all 49 stable 5.x releases, 2026-12-09). peft HAS changed at
 # a patch (5.10.4 and 5.12.1 raised it to 0.19.0) and is NOT monotonic (5.11.0 and 5.12.0 need
 # only 0.18.2). Holding the last patch is still right, but never infer a patch's requirements
 # from its minor's .0 release. When a new patch of a minor appears, replace that row's version
@@ -1740,6 +1745,8 @@ Transformers
 +--------------+------------+----------+-----------+---------+
 | Transformers | Released   | torch >= | Python >= | peft >= |
 +--------------+------------+----------+-----------+---------+
+| v5.27.0      | 2026-12-07 | 2.6      | 3.11      | 0.22.0  |
+| v5.26.0      | 2026-12-04 | 2.6      | 3.11      | 0.22.0  |
 | v5.25.1      | 2026-12-02 | 2.6      | 3.11      | 0.22.0  |
 | v5.24.1      | 2026-11-24 | 2.6      | 3.11      | 0.22.0  |
 | v5.23.0      | 2026-11-13 | 2.6      | 3.11      | 0.20.0  |
@@ -1770,9 +1777,9 @@ Transformers
 * With the torch floor at 2.6.0, torch_min decides no cell today: every tracked torch meets
   2.6. Python decides them: 3.9 rows get nothing, 3.10 rows stop at 5.20.2, 3.11 and up get
   everything. The next torch_min bump will start removing releases from the oldest torch rows.
-* Verified 2026-12-03 from the wheels of all 47 stable 5.x releases: torch_min and python_min
-  agree with PyPI metadata on every one; peft_min is MIN_PEFT_VERSION on all 26 rows (six
-  rows corrected that day). Every cell and install line re-checked against live PyPI (class 11).
+* Verified 2026-12-09 from the wheels of all 49 stable 5.x releases: torch_min and python_min
+  agree with PyPI metadata on every one; peft_min is MIN_PEFT_VERSION on all 28 rows (six
+  rows were corrected 2026-12-03). Every cell and install line re-checked against live PyPI (class 11).
 #
 # TRAPS:
 #   - Not every release has a git tag. 5.10.4 and 5.21.0 are on PyPI with no tag, so their

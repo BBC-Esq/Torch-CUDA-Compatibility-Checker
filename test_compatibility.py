@@ -439,6 +439,8 @@ class CompatibilityData:
         ]
 
         self.transformers = [
+            {"transformers": "5.27.0", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
+            {"transformers": "5.26.0", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
             {"transformers": "5.25.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
             {"transformers": "5.24.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
             {"transformers": "5.23.0", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.20.0"},
@@ -713,6 +715,12 @@ class CompatibilityData:
                 "cuda-cupti": "13.5.25", "cublas": "13.10.0.20", "cufft": "12.5.0.14",
                 "curand": "10.4.5.25", "cusolver": "12.4.1.2", "cusparse": "12.9.4.2",
                 "nvtx": "13.5.25", "nvjitlink": "13.5.37"
+            },
+            "13.5.1": {
+                "cuda-nvrtc": "13.5.79", "cuda-runtime": "13.5.76", "cuda-nvcc": "13.5.79",
+                "cuda-cupti": "13.5.76", "cublas": "13.11.0.59", "cufft": "12.5.0.65",
+                "curand": "10.4.5.76", "cusolver": "12.4.2.4", "cusparse": "12.9.8.2",
+                "nvtx": "13.5.76", "nvjitlink": "13.5.79"
             }
         }
 
