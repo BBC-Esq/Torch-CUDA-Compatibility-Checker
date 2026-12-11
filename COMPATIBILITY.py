@@ -1447,7 +1447,9 @@ Xformers
 # corresponding torch CUDA version for that moniker (for matching against torch_cuda).
 # The actual build toolkit (from setup-build-cuda/action.yml) may differ; notably,
 # cu126 builds use CUDA 12.8.1 toolkit from v0.0.31+ to avoid Flash3 segfault.
-# Only CUDA 12+ entries are shown (cu118 wheels also exist for older versions).
+# Every moniker with a wheel is listed. cu118 has Linux wheels for 0.0.29.post2 through
+# 0.0.31.post1 and none from 0.0.32 on; it has no win_amd64 wheel at or above the floor
+# (hence no_win_cuda). Measured from the cu118 index listing 2026-12-11.
 #
 # Starting with v0.0.35, xformers declares torch>=2.10 (upward compatible).
 # v0.0.34 pyproject.toml says torch>=2.10, but the published PyPI wheel metadata
@@ -1495,7 +1497,7 @@ Xformers
   cu13x wheels appeared between 2026-11-17 and 11-19).
 
 +------------------+--------+---------------+--------------------------------+
-| Xformers Version | Torch  |      FA2      |           CUDA 12+             |
+| Xformers Version | Torch  |      FA2      |             CUDA               |
 +------------------+--------+---------------+--------------------------------+
 | v0.0.36          | 2.10.0 | n/a           | follows mslk — see MSLK above  |
 | v0.0.35          | 2.10.0 | 2.7.1 - 2.8.4 | 12.6.3, 12.8.1, 13.0.0         |
@@ -1506,11 +1508,11 @@ Xformers
 | v0.0.32.post2    | 2.8.0  | 2.7.1 - 2.8.2 | 12.6.3, 12.8.1, 12.9.1         |
 | v0.0.32.post1    | 2.8.0  | 2.7.1 - 2.8.2 | 12.6.3, 12.8.1, 12.9.1         |
 | v0.0.32          | 2.8.0  | 2.7.1 - 2.8.2 | 12.6.3, 12.8.1, 12.9.1  * BUG  |
-| v0.0.31.post1    | 2.7.1  | 2.7.1 - 2.8.0 | 12.6.3, 12.8.0                 |
-| v0.0.31          | 2.7.1  | 2.7.1 - 2.8.0 | 12.6.3, 12.8.0                 |
-| v0.0.30          | 2.7.0  | 2.7.1 - 2.7.4 | 12.6.3, 12.8.0                 |
-| v0.0.29.post3    | 2.6.0  | 2.7.1 - 2.7.2 | 12.4.1, 12.6.3                 |
-| v0.0.29.post2    | 2.6.0  | 2.7.1 - 2.7.2 | 12.4.1, 12.6.3                 |
+| v0.0.31.post1    | 2.7.1  | 2.7.1 - 2.8.0 | 11.8.0, 12.6.3, 12.8.0         |
+| v0.0.31          | 2.7.1  | 2.7.1 - 2.8.0 | 11.8.0, 12.6.3, 12.8.0         |
+| v0.0.30          | 2.7.0  | 2.7.1 - 2.7.4 | 11.8.0, 12.6.3, 12.8.0         |
+| v0.0.29.post3    | 2.6.0  | 2.7.1 - 2.7.2 | 11.8.0, 12.4.1, 12.6.3         |
+| v0.0.29.post2    | 2.6.0  | 2.7.1 - 2.7.2 | 11.8.0, 12.4.1, 12.6.3         |
 +------------------+--------+---------------+--------------------------------+
 * Torch support: torch_version in wheels.yml build matrix (tagged release)
 * FA2 support: FLASH_VER_MIN / FLASH_VER_LAST in xformers/ops/fmha/flash.py (tagged release)
@@ -1529,7 +1531,7 @@ Xformers
   — that is expected, not a defect.
 * The xformers list is complete from the 0.0.29.post2 floor onward (audited 2026-08-29).
 * xformers and bitsandbytes matrix values (torch, CUDA, FA2 range, Python) re-derived
-  2026-11-23: 0 mismatches (class 8).
+  2026-12-11: 0 mismatches apart from the cu118 Linux cells, added that day (class 8).
 
 
 **************
