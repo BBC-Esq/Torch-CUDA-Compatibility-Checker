@@ -392,6 +392,8 @@ class CompatibilityData:
         # CUDA versions from cuda_version matrix in build-cuda job (builds Linux, Windows, ARM).
         # Python: py3 wheels (version-agnostic); supported range from requires-python in pyproject.toml.
         self.bitsandbytes = [
+            {"bnb": "0.51.0", "cuda": ["11.8.0", "12.4.1", "12.6.3", "12.8.1", "13.0.3", "13.2.1", "13.4.3", "13.5.0"],
+             "python": ["3.10", "3.11", "3.12", "3.13", "3.14"], "assumed_cuda": []},
             {"bnb": "0.50.2", "cuda": ["11.8.0", "12.1.1", "12.4.1", "12.6.3", "12.8.1", "13.0.2", "13.2.0"],
              "python": ["3.10", "3.11", "3.12", "3.13", "3.14"], "assumed_cuda": []},
             {"bnb": "0.50.1", "cuda": ["11.8.0", "12.1.1", "12.4.1", "12.6.3", "12.8.1", "13.0.2", "13.2.0"],
@@ -439,7 +441,7 @@ class CompatibilityData:
         ]
 
         self.transformers = [
-            {"transformers": "5.27.0", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
+            {"transformers": "5.27.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
             {"transformers": "5.26.0", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
             {"transformers": "5.25.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},
             {"transformers": "5.24.1", "torch_min": "2.6", "python_min": "3.11", "peft_min": "0.22.0"},

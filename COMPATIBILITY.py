@@ -735,8 +735,8 @@ Torch and CUDA Compatibility
   channels; anything below 11.8 is deliberately out of scope (see VERSION SCOPE POLICY).
 * Re-verified: Windows availability for all 47 rows on 2026-11-29 (class 1); the cuDNN
   column from each wheel's own metadata on 2026-12-05, 47/47 (class 3); the Windows
-  wheels' bundled cuDNN on 2026-11-27 (class 2); the generated install commands on
-  2026-11-25 (class 9).
+  wheels' bundled cuDNN on 2026-12-15, 42/42 rows against 97 cuDNN wheels (class 2); the
+  generated install commands on 2026-12-13 (class 9).
 
 # GPU architecture notes (torch 2.11.0+):
 #   - Volta (SM 7.0, e.g. V100) support was removed from cu128 and cu129 builds
@@ -781,7 +781,7 @@ Torch and CUDA Compatibility
 #   - torchvision 0.29.2 (torch>=2.14.0) and torchaudio 2.11.1 (torch>=2.11), both
 #     py3-none and published only on cu132/cu134. Do NOT bump 2.14.x to them: neither has
 #     a cu126 or cu130 wheel.
-#   - No FA2 or xformers build exists for torch 2.15, and bitsandbytes stops at CUDA 13.2.
+#   - No FA2 or xformers build exists for torch 2.15, and bitsandbytes reaches CUDA 13.4 only from 0.51.0.
 #   Source: https://github.com/pytorch/pytorch/releases/tag/v2.15.0
 #
 # Torch 2.14.1 changes (a patch release that is NEARLY, but not exactly, a copy of 2.14.0):
@@ -1548,6 +1548,7 @@ Bitsandbytes
 #
 # Python: Wheels are tagged py3 (Python-version agnostic). The supported Python
 # range comes from requires-python in pyproject.toml, not the CI matrix.
+# v0.51.0: requires-python >= 3.10 (classifiers: 3.10-3.14)
 # v0.50.1: requires-python >= 3.10 (classifiers: 3.10-3.14)
 # v0.50.0: requires-python >= 3.10 (classifiers: 3.10-3.14)
 # v0.49.x: requires-python >= 3.10 (classifiers: 3.10-3.14)
@@ -1560,8 +1561,8 @@ Bitsandbytes
 #   ADDED:   13.2.0
 #   KEPT:    11.8.0, 12.1.1, 12.4.1, 12.6.3, 12.8.1, 13.0.2
 # The 12.9.1 drop matters: a user on torch cu129 (2.9.1 / 2.10.0 / 2.11.0 / 2.12.1 /
-# 2.13.0, all Linux) has NO matching bitsandbytes 0.50.0/0.50.1 build and must stay
-# on 0.49.x. The gap introduced in 0.50.0 persists in 0.50.1.
+# 2.13.0, all Linux) has NO matching bitsandbytes 0.50.x or 0.51.0 build and must stay
+# on 0.49.x. The gap introduced in 0.50.0 persists through 0.51.0.
 # v0.50.x wheels: manylinux_2_24 x86_64/aarch64, win_amd64, win_arm64, macos arm64.
 #
 # v0.50.1 and v0.50.2 are pure republishes as far as this program is concerned: the
@@ -1571,8 +1572,14 @@ Bitsandbytes
 # row. Three consecutive releases with an unchanged build matrix is the normal pattern
 # here, not a parsing error — re-verify with a diff rather than assuming a copy is wrong.
 #
-# TRAP — do NOT add CUDA 13.4.0 to cuda_metapackages. From 0.50.1 the build-cuda job
-# carries an extra matrix entry that is NOT part of the tracked matrix:
+# v0.51.0 (2026-12-11) ENDS that run. Its matrix, read from the win_amd64 and manylinux
+# x86_64 wheels (libbitsandbytes_cuda118/124/126/128/130/132/134/135) and from build-cuda:
+#   DROPPED: 12.1.1      ADDED: 13.4.3, 13.5.0      MOVED: 13.0.2 -> 13.0.3, 13.2.0 -> 13.2.1
+# Do not copy the 0.50.2 row forward. It is the first release with a build for torch
+# 2.15.0 cu134 (shown as 0.51.0~, since torch's cu134 is CUDA 13.4.1).
+#
+# TRAP (0.50.1 and 0.50.2 ONLY) — do NOT add CUDA 13.4.0 to cuda_metapackages. In those
+# two releases the build-cuda job carries an extra matrix entry that is NOT part of the tracked matrix:
 #     include:
 #       - os: windows-11-vs2026-arm
 #         cuda_version: "13.4.0"
@@ -1584,11 +1591,18 @@ Bitsandbytes
 # STILL TRUE as of 2026-09-09: 13.4.0 remains a 404. CUDA 13.4.1 DID release and
 # is tracked, but that does not retroactively make 13.4.0 real - do not treat the
 # existence of 13.4.1 as licence to add the 13.4.0 seen in this CI file.
-# The program's bitsandbytes CUDA column tracks the Windows x64 matrix, which is
-# unchanged.
+# The program's bitsandbytes CUDA column tracks the Windows x64 matrix, which that
+# entry does not change.
+# At 0.51.0 the mechanism is gone: install-cuda-woa.ps1 is 404 at the tag, and the include:
+# block names 13.4.3 and 13.5.0, which are in the base list and in the redistribution
+# index. Those are real; 13.4.0 is still a 404 and must still never be added.
 
 +------------------+-----------------------------------------------+----------------------+
 | bitsandbytes     | CUDA versions (Windows wheels)                | Python (all rows)    |
++------------------+-----------------------------------------------+----------------------+
+| v0.51.0          | 11.8.0, 12.4.1, 12.6.3, 12.8.1, 13.0.3,       | 3.10, 3.11, 3.12,    |
+|                  | 13.2.1, 13.4.3, 13.5.0                        | 3.13, 3.14           |
+|                  | (12.1.1 dropped; still NO 12.9.1)             | (py3 wheel)          |
 +------------------+-----------------------------------------------+----------------------+
 | v0.50.2          | 11.8.0, 12.1.1, 12.4.1, 12.6.3, 12.8.1,       | 3.10, 3.11, 3.12,    |
 |                  | 13.0.2, 13.2.0                                | 3.13, 3.14           |
@@ -1721,7 +1735,7 @@ Transformers
 
 # Added 2026-11-22 by owner decision. PyPI package transformers, 5.x only, from 5.0.0.
 # ONE ROW PER MINOR, holding that minor's LAST PATCH. torch and python have only ever changed
-# at a .0 release (checked across all 49 stable 5.x releases, 2026-12-09). peft HAS changed at
+# at a .0 release (checked across all 50 stable 5.x releases, 2026-12-15). peft HAS changed at
 # a patch (5.10.4 and 5.12.1 raised it to 0.19.0) and is NOT monotonic (5.11.0 and 5.12.0 need
 # only 0.18.2). Holding the last patch is still right, but never infer a patch's requirements
 # from its minor's .0 release. When a new patch of a minor appears, replace that row's version
@@ -1747,7 +1761,7 @@ Transformers
 +--------------+------------+----------+-----------+---------+
 | Transformers | Released   | torch >= | Python >= | peft >= |
 +--------------+------------+----------+-----------+---------+
-| v5.27.0      | 2026-12-07 | 2.6      | 3.11      | 0.22.0  |
+| v5.27.1      | 2026-12-11 | 2.6      | 3.11      | 0.22.0  |
 | v5.26.0      | 2026-12-04 | 2.6      | 3.11      | 0.22.0  |
 | v5.25.1      | 2026-12-02 | 2.6      | 3.11      | 0.22.0  |
 | v5.24.1      | 2026-11-24 | 2.6      | 3.11      | 0.22.0  |
@@ -1779,6 +1793,8 @@ Transformers
 * With the torch floor at 2.6.0, torch_min decides no cell today: every tracked torch meets
   2.6. Python decides them: 3.9 rows get nothing, 3.10 rows stop at 5.20.2, 3.11 and up get
   everything. The next torch_min bump will start removing releases from the oldest torch rows.
+* 5.27.1 (2026-12-11) replaced 5.27.0 on 2026-12-15; its torch, Python and peft floors, read
+  from its wheel, are identical. 50 stable 5.x releases, 28 minors.
 * Verified 2026-12-09 from the wheels of all 49 stable 5.x releases: torch_min and python_min
   agree with PyPI metadata on every one; peft_min is MIN_PEFT_VERSION on all 28 rows (six
   rows were corrected 2026-12-03). Every cell and install line re-checked against live PyPI (class 11).
