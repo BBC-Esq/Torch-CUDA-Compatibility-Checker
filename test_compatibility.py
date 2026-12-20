@@ -27,14 +27,14 @@ class CompatibilityData:
                     "\"CUDA (torch-tested)\" is the exact version PyTorch built against.",
                 ]),
                 ("FLASH ATTENTION 2", [
-                    "Windows — kingbri1/flash-attention; verified Dec 3 2026 (still v2.8.3).",
+                    "Windows — kingbri1/flash-attention; verified Dec 19 2026 (still v2.8.3).",
                     "Linux — Dao-AILab: cu12 wheels plus select cu13 cp312 wheels.",
                     "2.8.3.post2 (security fixes) and .post1 cover FEWER combos than 2.8.3 — none for torch 2.10.0 or 2.9.x+CUDA 12.x; post2 has no CUDA 13 wheels.",
                 ]),
             ],
             [
                 ("cuDNN", [
-                    "Windows wheels bundle their own cuDNN in torch/lib — CUDA 13 included.",
+                    "Windows wheels bundle cuDNN in torch/lib through torch 2.15.0; from 2.16.0 pip installs it.",
                     "Linux wheels install it from pip; the column follows the platform toggle.",
                 ]),
                 ("TRITON", [
@@ -56,18 +56,25 @@ class CompatibilityData:
             "Windows — hides wheels PyTorch does not build for Windows, uses the kingbri1\n"
             "Flash Attention 2 wheels, and hides Linux-only Python versions\n"
             "(for example Python 3.15 on torch 2.13.0). The cuDNN column shows the\n"
-            "version bundled inside the Windows wheel.\n"
+            "version the Windows wheel uses.\n"
             "\n"
             "Linux — shows every wheel, uses the official Dao-AILab Flash Attention 2\n"
             "wheels, installs triton rather than triton-windows, and shows the cuDNN\n"
             "version the Linux wheel pins from pip.\n"
             "\n"
-            "Every Windows wheel bundles cuDNN, CUDA 13 (cu130/cu132/cu134) included.\n"
+            "Through torch 2.15.0 every Windows wheel bundles cuDNN, CUDA 13 included.\n"
+            "From torch 2.16.0 the Windows wheel bundles none and pip installs it.\n"
             "A row marked \"Linux-only: no wheel\" has no Windows wheel at all (cu129,\n"
             "dropped from the Windows build at torch 2.9.1)."
         )
 
+        self.win_cudnn_pip_from = "2.16.0"
+
         self.torch_cuda = [
+            {"torch": "2.16.0", "wheel": "cu135", "cuda": "13.5.0", "cudnn": "9.28.1.4", "windows": True,
+             "ecosystem_missing": ["torchaudio"]},
+            {"torch": "2.16.0", "wheel": "cu134", "cuda": "13.4.3", "cudnn": "9.28.1.4", "windows": True},
+            {"torch": "2.16.0", "wheel": "cu132", "cuda": "13.2.2", "cudnn": "9.28.1.4", "windows": True},
             {"torch": "2.15.0", "wheel": "cu134", "cuda": "13.4.1", "cudnn": "9.26.0.51", "windows": True},
             {"torch": "2.15.0", "wheel": "cu132", "cuda": "13.2.2", "cudnn": "9.26.0.51", "windows": True},
             {"torch": "2.14.1", "wheel": "cu132", "cuda": "13.2.2", "cudnn": "9.24.0.43", "windows": True},
@@ -121,6 +128,9 @@ class CompatibilityData:
         # cuda_versions uses major.minor (e.g. "12.4") to match against
         # the full versions in torch_cuda (e.g. "12.4.1") via major.minor extraction
         self.torch_python_triton = [
+            {"torch": "2.16.0", "cuda_versions": ["13.2", "13.4", "13.5"],
+             "python": ["3.11", "3.12", "3.13", "3.14", "3.15"],
+             "triton": "3.9.0", "triton_compat": ["3.9.0"], "sympy": ">=1.13.3"},
             {"torch": "2.15.0", "cuda_versions": ["13.2", "13.4"],
              "python": ["3.11", "3.12", "3.13", "3.14", "3.15"],
              "triton": "3.9.0", "triton_compat": ["3.9.0"], "sympy": ">=1.13.3"},
@@ -158,6 +168,7 @@ class CompatibilityData:
 
         # NOTE: torchaudio entered maintenance mode after 2.11.0; no 2.12.0 release.
         self.torch_ecosystem = {
+            "2.16.0": {"torchvision": "0.29.2", "torchaudio": "2.11.1"},
             "2.15.0": {"torchvision": "0.29.2", "torchaudio": "2.11.1"},
             "2.14.1": {"torchvision": "0.29.1", "torchaudio": "N/A"},
             "2.14.0": {"torchvision": "0.29.0", "torchaudio": "N/A"},
@@ -177,7 +188,7 @@ class CompatibilityData:
         # Windows Flash Attention 2 compatibility data
         # Ground truth: release assets from https://github.com/kingbri1/flash-attention/releases
         # Build matrix: build-wheels.yml (workflow_dispatch, manually triggered)
-        # LAST VERIFIED: December 3, 2026 — re-confirmed still v2.8.3; no newer release
+        # LAST VERIFIED: December 19, 2026 — re-confirmed still v2.8.3; no newer release
         # CUDA values here match the torch_cuda entries (for matching), not the FA2 build CUDA.
         self.flash_attention = [
             {"fa2": "2.8.3", "python": "3.10", "torch": "2.9.1", "cuda": "12.8.1", "assumed": True},
@@ -322,7 +333,7 @@ class CompatibilityData:
         # FA2 Windows wheel availability: (fa2_version, cu_moniker, torch_build_version) -> [python_versions]
         # Used to construct download URLs from https://github.com/kingbri1/flash-attention/releases
         # Ground truth: build-wheels.yml from kingbri1/flash-attention (main branch)
-        # LAST VERIFIED: December 3, 2026 — still v2.8.3 (17 assets); check releases for newer wheels
+        # LAST VERIFIED: December 19, 2026 — still v2.8.3 (17 assets); check releases for newer wheels
         self.fa2_windows_wheels = {
             ("2.8.3", "cu124", "2.6.0"): ["3.11"],
             ("2.8.3", "cu128", "2.7.0"): ["3.10", "3.11", "3.12", "3.13"],
@@ -1291,6 +1302,9 @@ class CompatibilityChecker(QMainWindow):
             if platform == "windows" and tc.get("ecosystem_no_win"):
                 tips[pkg] = (f"No Windows {pkg} {version} wheel exists for {tc['wheel']}, only Linux ones,\n"
                              f"so the Windows install command leaves {pkg} out. torch itself installs.")
+            elif pkg in tc.get("ecosystem_missing", []):
+                tips[pkg] = (f"No {pkg} {version} wheel exists on the {tc['wheel']} index yet, so the install\n"
+                             f"command leaves {pkg} out. torch itself installs.")
             elif pkg == "torchvision" and python_ver in pt.get("torchvision_no_python", []):
                 tips[pkg] = (f"torchvision {version} has no Python {python_ver} wheel, so the install command\n"
                              f"leaves it out. torch itself installs.")
@@ -1651,8 +1665,7 @@ class CompatibilityChecker(QMainWindow):
                 if sel_mm != tc_mm:
                     continue
             # Windows mode: hide torch wheels PyTorch does not build for Windows
-            # (cu129 from torch 2.9.1 on). Every Windows wheel bundles its own cuDNN,
-            # CUDA 13 included. Linux mode: all torch wheels are usable.
+            # (cu129 from torch 2.9.1 on). Linux mode: all torch wheels are usable.
             if platform == "windows" and not tc.get("windows", True):
                 continue
 
@@ -1788,6 +1801,8 @@ class CompatibilityChecker(QMainWindow):
 
                     cudnn_linux = tc["cudnn"]
                     cudnn_windows = tc.get("cudnn_windows", cudnn_linux)
+                    win_cudnn_pip = (tuple(int(p) for p in tc["torch"].split("."))
+                                     >= tuple(int(p) for p in self.data.win_cudnn_pip_from.split(".")))
 
                     triton_pin = pt["triton"]
                     triton_compat_list = pt["triton_compat"]
@@ -1806,6 +1821,7 @@ class CompatibilityChecker(QMainWindow):
                         "torchvision": torchvision_ver,
                         "torchaudio": torchaudio_ver,
                         "ecosystem_tips": ecosystem_tips,
+                        "win_cudnn_pip": win_cudnn_pip,
                         "python": py_ver,
                         "cuda": tc["cuda"],
                         "cuda_family": '.'.join(tc["cuda"].split('.')[:2]),
@@ -1853,9 +1869,10 @@ class CompatibilityChecker(QMainWindow):
                 "Informational only — not used for filtering.")
             cudnn_hdr = self.compat_table.horizontalHeaderItem(6)
             cudnn_hdr.setToolTip(
-                "The cuDNN version the wheel uses (informational only): bundled inside\n"
-                "the Windows wheel, or pinned from pip by the Linux wheel. Follows the\n"
-                "platform toggle; the two can differ.")
+                "The cuDNN version the wheel uses (informational only). The Linux wheel\n"
+                "pins it from pip. The Windows wheel bundles it through torch 2.15.0 and\n"
+                "pins it from pip from torch 2.16.0. Follows the platform toggle; the two\n"
+                "can differ.")
 
             for i, combo in enumerate(compatible):
                 def make_item(text):
@@ -1889,9 +1906,12 @@ class CompatibilityChecker(QMainWindow):
                     self.compat_table.setItem(i, 5, make_item(combo["cuda"]))
 
                 # cuDNN — informational. Windows wheels bundle their own cuDNN in
-                # torch/lib; Linux wheels pin nvidia-cudnn-cuNN from pip (see P22).
+                # torch/lib through torch 2.15.0; Linux wheels pin nvidia-cudnn-cuNN from pip (see P22).
                 cudnn_item = make_item(combo["cudnn"])
-                if platform == "windows":
+                if platform == "windows" and combo["win_cudnn_pip"]:
+                    cudnn_tip = (f"The Windows wheel installs cuDNN {combo['cudnn_windows']} from pip. From torch 2.16.0\n"
+                                 f"cuDNN and the CUDA libraries are separate packages, not part of the wheel.")
+                elif platform == "windows":
                     cudnn_tip = f"The Windows wheel bundles cuDNN {combo['cudnn_windows']} in torch/lib."
                     if combo["cudnn_windows"] != combo["cudnn_linux"]:
                         cudnn_tip += f"\nThe Linux wheel pins a different version: {combo['cudnn_linux']}."

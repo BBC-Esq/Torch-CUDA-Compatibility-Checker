@@ -40,7 +40,10 @@ GROUND TRUTH SOURCES
 #     https://pypi.org/pypi/torchaudio/json
 #   NOTE: torchaudio entered maintenance mode after 2.11.0. There may be no
 #         matching torchaudio release for newer torch versions: 2.12.0-2.14.1
-#         have none, and 2.15.0 pairs with torchaudio 2.11.1.
+#         have none, and 2.15.0 and 2.16.0 pair with torchaudio 2.11.1 (no cu135 wheel yet).
+#   NOTE: from torchvision 0.29.2 and torchaudio 2.11.1 the wheels are py3-none, not
+#         cp-tagged. A per-Python filename (cp312-cp312) returns 403 and looks like absence.
+#         Version-sort the index with packaging.version; a string sort puts 0.9.1 above 0.29.2.
 #
 # ---- CUDA metapackages ----
 #   Per-version redistribution JSON:
@@ -73,10 +76,14 @@ GROUND TRUTH SOURCES
 #   redistributable manifests list windows-x86_64 cuda13 builds from 9.12.0 (2025-08-07)
 #     https://developer.download.nvidia.com/compute/cudnn/redist/redistrib_9.12.0.json
 #   (9.11.x had no CUDA 13 build on any platform), nvidia-cudnn-cu13 publishes
-#   win_amd64 wheels from 9.12.0.46, and every Windows cu130/cu132 torch wheel bundles
-#   that build in torch/lib, byte-identical to NVIDIA's wheel (verified 2026-10-05; it
-#   runs on an RTX 4090). What a torch wheel ships is settled ONLY by opening the wheel
-#   (P21, P22), never by a support matrix.
+#   win_amd64 wheels from 9.12.0.46, and through torch 2.15.0 every Windows cu130/cu132/
+#   cu134 torch wheel bundles that build in torch/lib, byte-identical to NVIDIA's wheel
+#   (verified 2026-10-05; it runs on an RTX 4090). FROM TORCH 2.16.0 IT DOES NOT: that
+#   release declares nvidia-cudnn-cu13==<ver> with a platform_system == "Windows" marker
+#   in its own metadata, and the Windows wheel holds no cudnn*.dll at all (measured
+#   2026-12-20 on cu132, cu134 and cu135: 0.53 GiB and zero cuDNN DLLs each, against
+#   2.01 GiB and ten for 2.15.0 cu134). What a torch wheel ships is settled ONLY by
+#   opening the wheel (P21, P22), never by a support matrix.
 #
 # ---- Triton (Linux, upstream) ----
 #   Repo: https://github.com/triton-lang/triton
@@ -270,8 +277,11 @@ PITFALLS AND INSTITUTIONAL KNOWLEDGE  (READ BEFORE UPDATING)
 #   Note the package NAME also changes (cu12 vs cu13). Parse each arch's block separately.
 #   PLATFORM SCOPE: every entry in PYTORCH_EXTRA_INSTALL_REQUIREMENTS carries
 #   "; platform_system == 'Linux'". The dict describes LINUX wheels only and must never
-#   be used to derive a Windows claim. Windows wheels bundle their CUDA/cuDNN DLLs in
-#   torch/lib instead (P21), and the bundled cuDNN can differ from these pins (P22).
+#   be used to derive a Windows claim. Through torch 2.15.0, Windows wheels bundle their
+#   CUDA/cuDNN DLLs in torch/lib instead (P21), and the bundled cuDNN can differ from
+#   these pins (P22). From torch 2.16.0 the wheel's metadata carries a second set of pins
+#   marked platform_system == "Windows" and platform_machine == "AMD64"; read those for
+#   Windows.
 #
 #
 # --- P4. PyPI "latest" can be YANKED or a prerelease. Filter both. ---
@@ -497,8 +507,18 @@ PITFALLS AND INSTITUTIONAL KNOWLEDGE  (READ BEFORE UPDATING)
 #       extracts one member and checks its CRC.
 #     - Dependencies only (PEP 658): append ".metadata" to the wheel URL and read every
 #       Requires-Dist WITH its environment marker, not just the package name.
-#   Every Windows torch wheel bundles cuDNN, CUDA 13 included, from the first cu130
-#   Windows wheel (torch 2.9.0) on. There is no version boundary to find.
+#   Every Windows torch wheel through 2.15.0 bundles cuDNN, CUDA 13 included, from the
+#   first cu130 Windows wheel (torch 2.9.0) on.
+#   BOUNDARY AT TORCH 2.16.0: the Windows wheel bundles NO cuDNN or CUDA runtime DLLs and
+#   declares them as Windows-marked dependencies instead (cuda-toolkit[...]==X,
+#   cuda-pathfinder, nvidia-cudnn-cu13==X, nvidia-cusparselt-cu13==X). For 2.16.0+ rows the
+#   Windows cuDNN is settled by that pin in the PEP 658 metadata, the same source that
+#   settles Linux, so classes 2 and 3 use one method there. The CRC search (P22) still
+#   applies, unchanged, to every row from 2.6.0 through 2.15.0. A class-2 sweep that opens
+#   a 2.16.0 Windows wheel and finds no cuDNN DLLs has NOT found a defect.
+#   uv TRAP: `uv pip compile --python-platform windows` (uv 0.9.18) does not evaluate
+#   those markers as true and resolves torch with no nvidia-* package. Use a real
+#   `uv pip install --dry-run` in a Windows venv to see the Windows dependency set.
 #
 #
 # --- P22. The cuDNN version is PER-PLATFORM, and no script states the Windows value. ---
@@ -530,14 +550,17 @@ PROGRAM DATA SCHEMA NOTES  (test_compatibility.py)
 # Non-obvious fields, so a future maintainer does not have to reverse-engineer them.
 #
 # torch_cuda[] :
-#   windows        True  = a Windows wheel exists (it always bundles its own cuDNN, P21).
+#   windows        True  = a Windows wheel exists (through torch 2.15.0 it bundles its own
+#                  cuDNN; from 2.16.0 pip installs cuDNN beside it, P21).
 #                  False = no Windows wheel; the REASON is in no_win_reason.
 #   no_win_reason  "nowheel" = NO Windows wheel is built at all (cu129 from torch 2.9.1 on).
 #                  The former "cudnn" reason ("wheel built, no Windows cuDNN") was removed
 #                  2026-10-05: no Windows torch wheel has ever lacked cuDNN (P21).
 #   cudnn          The cuDNN the LINUX wheel pins (nvidia-cudnn-cuNN==X, see P3).
-#   cudnn_windows  OPTIONAL. The cuDNN bundled in the win_amd64 wheel, set ONLY when it
-#                  differs from cudnn (P22). Ground truth is the wheel itself: CRC-match
+#   cudnn_windows  OPTIONAL. The cuDNN the win_amd64 wheel uses, set ONLY when it differs
+#                  from cudnn (P22). From torch 2.16.0 it is the Windows-marked pin in the
+#                  wheel's metadata and equals the Linux pin, so the field is omitted.
+#                  Through 2.15.0 it is bundled, and ground truth is the wheel itself: CRC-match
 #                  torch/lib/cudnn*.dll against NVIDIA's nvidia-cudnn-cuNN win_amd64
 #                  wheel for the candidate version. NOT the build matrix (Linux-only) and
 #                  NOT cuda_install.bat. The cuDNN column shows it when the toggle is
@@ -554,6 +577,15 @@ PROGRAM DATA SCHEMA NOTES  (test_compatibility.py)
 #   ecosystem_no_win  OPTIONAL, True = torchvision and torchaudio have no Windows wheel on
 #                  this row's moniker although torch does. Windows mode shows them as
 #                  "N/A" and the Windows install command omits them. Set on 2.9.0/cu129.
+#   ecosystem_missing  OPTIONAL list of companion packages ("torchvision", "torchaudio")
+#                  that have no wheel on this row's moniker on EITHER platform although
+#                  torch_ecosystem lists one for the torch version. Both platforms show
+#                  "N/A" with a tooltip and the install command omits the package. Set on
+#                  2.16.0/cu135 for torchaudio (owner, 2026-12-19: upstream is lagging;
+#                  delete the field when the wheel appears, see "Torch 2.16.0 changes").
+#
+# win_cudnn_pip_from :  the first torch release whose Windows wheel installs cuDNN from pip
+#                  instead of bundling it ("2.16.0"). Only the cuDNN cell's tooltip reads it.
 #
 # torch_python_triton[] :
 #   cuda_versions      major.minor strings, matched against torch_cuda's full versions.
@@ -562,8 +594,9 @@ PROGRAM DATA SCHEMA NOTES  (test_compatibility.py)
 #                      2.14.0).
 #   python_linux_only  Python versions present ONLY in Linux wheels (see P14). Filtered
 #                      out when the platform toggle is set to Windows. "python" and this
-#                      field were swept against every index's wheel tags on 2026-11-29:
-#                      89/89 cells, uniform across monikers (class 4).
+#                      field were swept against every index's wheel tags on 2026-12-17:
+#                      89/89 cells through torch 2.15.0, uniform across monikers (class 4);
+#                      the 2.16.0 row's 6 cells were read from the index on 2026-12-20.
 #   triton_no_python   OPTIONAL. Pythons the row's torch supports but its pinned triton
 #                      does not: no triton (Linux) or triton-windows (Windows) wheel
 #                      exists for them, though torch itself installs there. The Triton
@@ -661,10 +694,15 @@ Torch and CUDA Compatibility
 # NOTE: This shows which cuDNN version torch pins for each wheel — it does NOT mean
 # that a particular CUDA version is only compatible with that specific cuDNN version.
 # See the cuDNN & CUDA section below for actual CUDA/cuDNN/platform compatibility.
-# The cuDNN column is the LINUX pin. Windows wheels bundle their own cuDNN, which
-# differs on the rows marked "Win:" below (P22).
+# The cuDNN column is the LINUX pin. Through torch 2.15.0 Windows wheels bundle their own
+# cuDNN, which differs on the rows marked "Win:" below (P22). From torch 2.16.0 the Windows
+# wheel pins the same version from pip.
 +--------+---------+--------+------------+
 | Torch  | Moniker | CUDA   | cuDNN      |
++--------+---------+--------+------------+
+|        | cu135   | 13.5.0 | 9.28.1.4   | <-- new moniker; no torchaudio wheel on it yet
+| 2.16.0 | cu134   | 13.4.3 | 9.28.1.4   | <-- 13.4.3 (2.15.0 used 13.4.1)
+|        | cu132   | 13.2.2 | 9.28.1.4   | <-- Win: cuDNN pinned from pip, not bundled (P21)
 +--------+---------+--------+------------+
 | 2.15.0 | cu134   | 13.4.1 | 9.26.0.51  | <-- new moniker; cu126 dropped (no CUDA 12 build)
 |        | cu132   | 13.2.2 | 9.26.0.51  |
@@ -733,10 +771,15 @@ Torch and CUDA Compatibility
   Windows AND Linux wheels (verified HTTP 200) and are NOT excluded from the Windows build.
 * CUDA 11.8.0 is the scope floor. torch 2.6.0/2.7.x also build for older CUDA in some
   channels; anything below 11.8 is deliberately out of scope (see VERSION SCOPE POLICY).
-* Re-verified: Windows availability for all 47 rows on 2026-11-29 (class 1); the cuDNN
-  column from each wheel's own metadata on 2026-12-05, 47/47 (class 3); the Windows
-  wheels' bundled cuDNN on 2026-12-15, 42/42 rows against 97 cuDNN wheels (class 2); the
-  generated install commands on 2026-12-13 (class 9).
+* Re-verified: Windows availability for the 47 rows through torch 2.15.0 on 2026-12-17
+  (class 1); the cuDNN column from each wheel's own metadata on 2026-12-05, 47/47 rows
+  through torch 2.15.0 (class 3); the Windows wheels' bundled cuDNN on 2026-12-15, 42/42
+  rows through torch 2.15.0 against 97 cuDNN wheels (class 2); the generated install
+  commands on 2026-12-13 (class 9).
+* The three torch 2.16.0 rows were measured when they were added, 2026-12-20: Windows and
+  Linux wheels for every Python by HEAD, the CUDA and cuDNN pins for both platforms from
+  the metadata, the Windows wheels opened (no cuDNN DLL in any of the three), and the
+  install commands resolved on both platforms. Class 2's CRC search does not apply to them.
 
 # GPU architecture notes (torch 2.11.0+):
 #   - Volta (SM 7.0, e.g. V100) support was removed from cu128 and cu129 builds
@@ -764,6 +807,35 @@ Torch and CUDA Compatibility
 #   - Triton pin bumped 3.7.0 -> 3.7.1.
 #   - Python 3.13 free-threaded (3.13t) dropped; list is 3.10-3.14 + 3.14t.
 #   - torchvision 0.27.1 pins torch==2.12.1.
+#
+# Torch 2.16.0 changes (released 2026-12-17):
+#   - Wheel matrix: cu132 (CUDA 13.2.2), cu134 (CUDA 13.4.3) and cu135 (CUDA 13.5.0), Linux
+#     and Windows. cu135 is new. cu134 is 13.4.3 here and 13.4.1 on 2.15.0: the value comes
+#     from each release's own cuda-toolkit pin, never from the moniker.
+#   - WINDOWS WHEELS NO LONGER BUNDLE cuDNN OR THE CUDA RUNTIME (P21). The wheel is 0.53 GiB
+#     (2.15.0: 2.01 GiB) and pip installs cuda-toolkit, nvidia-cudnn-cu13, cuda-pathfinder
+#     and nvidia-cusparselt-cu13 beside it, all served by the moniker's own index. Do NOT
+#     make 2.16.0 rows by copying 2.15.0 rows: the values coincide, the meaning does not.
+#   - cuDNN 9.28.1.4 on all three monikers and both platforms; cudnn_windows is omitted.
+#   - Python 3.11-3.15 on both platforms (+3.14t/3.15t); requires_python >=3.11.
+#   - Triton pin 3.9.0 (unchanged), marker python_version < "3.16"; sympy>=1.13.3.
+#   - torchvision 0.29.2 and torchaudio 2.11.1 (no newer release of either). The cu135
+#     index serves torchvision from the cu134 path (the wheel is named +cu134), so follow
+#     the href instead of rebuilding the URL from the moniker.
+#   - WATCH EVERY RUN: torchaudio has NO wheel on cu135, on either platform (403 x4,
+#     2026-12-20), so that row carries ecosystem_missing ["torchaudio"]. Owner, 2026-12-19:
+#     upstream is lagging; add it when the wheel ships. The check is
+#       curl -s https://download.pytorch.org/whl/cu135/torchaudio/ | grep -c 'torchaudio-2\.\(9\|10\|11\|12\)'
+#     which prints 0 today. Above 0 means the gap closed: delete the field. The wheel may
+#     arrive named +cu134, as torchvision did.
+#   - No mslk targets torch 2.16 and none exists on cu135, so xformers 0.0.36 shows with
+#     the fallback marker on cu132/cu134 and is hidden on cu135. No FA2 build exists.
+#   - Some cu135 Linux wheels carry a build tag (torch-2.16.0+cu135-1-cp311-...). Parse
+#     wheel filenames from the right.
+#   - With --only-binary, a Python 3.15 resolve against the pytorch index fails on
+#     markupsafe (no cp315 wheel there, only an sdist). That is the flag, not a missing
+#     torch wheel; it is the same on 2.15.0.
+#   Source: https://github.com/pytorch/pytorch/releases/tag/v2.16.0
 #
 # Torch 2.15.0 changes:
 #   - Wheel matrix: cu132 (CUDA 13.2.2) and cu134 (CUDA 13.4.1), Linux and Windows.
@@ -1055,7 +1127,8 @@ cuDNN & CUDA
 * The Windows driver column reads N/A for the CUDA 13.x build. That is NVIDIA's
   claim about the standalone product. NVIDIA nonetheless publishes Windows CUDA 13
   builds (redistrib manifests, nvidia-cudnn-cu13 win_amd64 wheels), and PyTorch's
-  Windows cu130/cu132/cu134 wheels bundle them. See GROUND TRUTH SOURCES and P21.
+  Windows cu130/cu132/cu134 wheels bundle them through torch 2.15.0 and install them
+  from pip from torch 2.16.0. See GROUND TRUTH SOURCES and P21.
 
 * taken from https://docs.nvidia.com/deeplearning/cudnn/backend/latest/reference/support-matrix.html
   Every release is also archived at a versioned URL:
@@ -1071,7 +1144,8 @@ cuDNN & CUDA
   NOTE: 9.25.0.15 exists on PyPI but every file is YANKED — not a valid "latest".
   9.25.1.1 was the fixed republish of that yanked build. torch 2.14.0 and 2.14.1
   both pin 9.24.0.43 for cu130/cu132 and 9.10.2.21 for cu126. torch 2.15.0 pins
-  9.26.0.51 on cu132/cu134, older than the newest release.
+  9.26.0.51 on cu132/cu134, older than the newest release. torch 2.16.0 pins 9.28.1.4
+  on cu132/cu134/cu135, on Linux and on Windows.
   9.26.1.1 (2026-10-07) is a back-patch of 9.26 published after 9.27.0.42; nothing pins it.
 
 
@@ -1082,11 +1156,15 @@ WINDOWS-SPECIFIC LIMITATIONS
 # The only Windows limitation is a missing wheel:
 #   "No Win wheel" - PyTorch does not build a Windows wheel for this arch at all. The
 #                    download simply does not exist (HTTP 403 on the index).
-# Every Windows wheel that exists bundles its own cuDNN in torch/lib, CUDA 13 included.
+# Through torch 2.15.0 every Windows wheel that exists bundles its own cuDNN in torch/lib,
+# CUDA 13 included. From torch 2.16.0 pip installs cuDNN beside the wheel (P21).
 # The cu130/cu132 rows read "No cuDNN" until 2026-10-05. That was WRONG (P21).
 +--------+--------+-----------------------------------------------+
 | Torch  | Wheel  | Windows Status                                |
 +--------+--------+-----------------------------------------------+
+| 2.16.0 | cu132  | Full support (cuDNN installed by pip)         |
+| 2.16.0 | cu134  | Full support (cuDNN installed by pip)         |
+| 2.16.0 | cu135  | Full support (cuDNN installed by pip)         |
 | 2.15.0 | cu132  | Full support (cuDNN bundled in the wheel)     |
 | 2.15.0 | cu134  | Full support (cuDNN bundled in the wheel)     |
 | 2.14.1 | cu126  | Full support                                  |
@@ -1273,6 +1351,7 @@ Triton, Torch, and Python
 +-------+----------------------------+-------------+--------+
 | Torch | CUDA                       | Triton Pin  | Sympy  |
 +-------+----------------------------+-------------+--------+
+| 2.16.0| cu132, cu134, cu135        | 3.9.0       | 1.13.3 |
 | 2.15.0| cu132, cu134               | 3.9.0       | 1.13.3 |
 | 2.14.1| cu126, cu130, cu132        | 3.8.0       | 1.13.3 |
 | 2.14.0| cu126, cu130, cu132        | 3.8.0       | 1.13.3 |
@@ -1403,7 +1482,7 @@ WINDOWS Flash Attention 2
 # The build-wheels.yml also builds Linux wheels (ubuntu-22.04), but those are separate
 # from the official Dao-AILab Linux FA2 wheels built via publish.yml.
 #
-# LAST VERIFIED: December 3, 2026 (rows swept 2026-12-01, class 6) — still v2.8.3 (17 assets, published 2025-08-16);
+# LAST VERIFIED: December 19, 2026 (rows swept 2026-12-19, class 6) — still v2.8.3 (17 assets, published 2025-08-16);
 # no newer kingbri1 release exists. Data below re-confirmed unchanged.
 # Windows FA2 compatibility data may be outdated. The table below was last verified
 # against release assets on the date above. Check kingbri1/flash-attention releases
@@ -1489,7 +1568,8 @@ Xformers
 | 1.1.0 | 2.11.x | cu126, cu128, cu129, cu130 (3.10-3.14) | none         |
 | 1.0.0 | 2.10.x | cu126, cu128, cu129, cu130 (3.10-3.14) | none         |
 +-------+--------+----------------------------------------+--------------+
-* No mslk targets torch 2.14.x. Windows wheels are py3-none-win_amd64 (any Python);
+* No mslk targets torch 2.14.x or 2.16.x, and the cu135 index has no mslk at all (403,
+  2026-12-20). Windows wheels are py3-none-win_amd64 (any Python);
   Linux wheels are per-Python, so a cp-cp regex drops every Windows wheel.
 * Net effect per moniker (any mslk version): cu126/cu128/cu129 Linux 3.10-3.14, no
   Windows; cu130/cu132 Linux 3.10-3.15 and Windows; cu134 Linux 3.11-3.15 and Windows.
