@@ -38,9 +38,13 @@ GROUND TRUTH SOURCES
 #   PyPI JSON:
 #     https://pypi.org/pypi/torchvision/json
 #     https://pypi.org/pypi/torchaudio/json
-#   NOTE: torchaudio entered maintenance mode after 2.11.0. There may be no
-#         matching torchaudio release for newer torch versions: 2.12.0-2.14.1
-#         have none, and 2.15.0 and 2.16.0 pair with torchaudio 2.11.1 (no cu135 wheel yet).
+#   NOTE: torchaudio is in maintenance mode, and 2.11 is meant to be the last release needed.
+#         It uses PyTorch's stable ABI and works with torch 2.11 and every later torch, so a
+#         missing 2.12+ release does not mean "no torchaudio". Pair by moniker: 2.11.0 on
+#         cu126/cu128/cu129/cu130 (cp310-cp314, no cp315), 2.11.1 on cu132/cu134 (py3-none),
+#         none on cu135 yet. 2.10.0 and older pin their torch exactly.
+#         https://github.com/pytorch/audio/blob/main/docs/source/installation.rst
+#         Import-tested with torch 2.14.1 on cu126, cu130 and cu132, 2026-12-27.
 #   NOTE: from torchvision 0.29.2 and torchaudio 2.11.1 the wheels are py3-none, not
 #         cp-tagged. A per-Python filename (cp312-cp312) returns 403 and looks like absence.
 #         Version-sort the index with packaging.version; a string sort puts 0.9.1 above 0.29.2.
@@ -583,6 +587,12 @@ PROGRAM DATA SCHEMA NOTES  (test_compatibility.py)
 #                  "N/A" with a tooltip and the install command omits the package. Set on
 #                  2.16.0/cu135 for torchaudio (owner, 2026-12-19: upstream is lagging;
 #                  delete the field when the wheel appears, see "Torch 2.16.0 changes").
+#   torchaudio     OPTIONAL. This moniker's torchaudio when it differs from torch_ecosystem.
+#                  "2.11.1" on the cu132 rows of torch 2.12.0-2.14.1; their other monikers
+#                  only have 2.11.0.
+#
+# torchaudio_no_python{} :  torchaudio version -> Pythons it has no wheel for. {"2.11.0":
+#                  ["3.15"]}. The cell reads "N/A" and the install command omits it.
 #
 # win_cudnn_pip_from :  the first torch release whose Windows wheel installs cuDNN from pip
 #                  instead of bundling it ("2.16.0"). Only the cuDNN cell's tooltip reads it.
@@ -620,8 +630,8 @@ PROGRAM DATA SCHEMA NOTES  (test_compatibility.py)
 #                      and no sdist (re-checked 2026-10-30). download.pytorch.org/whl/
 #                      triton/ does carry cp315 wheels for 3.7.1 and 3.8.0, but the
 #                      emitted Linux command installs triton from PyPI, so the list is
-#                      right for the command the program emits. Class 5 (14 pins, 220
-#                      PEP 658 metadata reads, both platforms) swept clean 2026-12-03.
+#                      right for the command the program emits. Class 5 (15 pins, 260
+#                      PEP 658 metadata reads, both platforms) swept clean 2026-12-21.
 #                      RE-CHECK TRIGGER: a new 3.7.x/3.8.x build with a 3.15 wheel on
 #                      PyPI or for Windows, and every new torch release (re-read its
 #                      marker). The triton line stays on PyPI by owner decision; see
@@ -772,8 +782,8 @@ Torch and CUDA Compatibility
 * CUDA 11.8.0 is the scope floor. torch 2.6.0/2.7.x also build for older CUDA in some
   channels; anything below 11.8 is deliberately out of scope (see VERSION SCOPE POLICY).
 * Re-verified: Windows availability for the 47 rows through torch 2.15.0 on 2026-12-17
-  (class 1); the cuDNN column from each wheel's own metadata on 2026-12-05, 47/47 rows
-  through torch 2.15.0 (class 3); the Windows wheels' bundled cuDNN on 2026-12-15, 42/42
+  (class 1); the cuDNN column from each wheel's own metadata on 2026-12-23, 50/50 rows
+  through torch 2.16.0 (class 3); the Windows wheels' bundled cuDNN on 2026-12-15, 42/42
   rows through torch 2.15.0 against 97 cuDNN wheels (class 2); the generated install
   commands on 2026-12-13 (class 9).
 * The three torch 2.16.0 rows were measured when they were added, 2026-12-20: Windows and
@@ -797,8 +807,8 @@ Torch and CUDA Compatibility
 #   - cu132 (CUDA 13.2.1) is new, on Linux and Windows (the Windows wheel bundles cuDNN, P21).
 #   - PyPI default remains cu130 (CUDA_STABLE = "13.0" in the build matrix).
 #   - Python 3.13 free-threaded (3.13t) and 3.14 free-threaded (3.14t) wheels added.
-#   - torchaudio entered maintenance mode after 2.11.0 — no 2.12.0 release of
-#     torchaudio exists. torchvision still pairs (0.27.0 ↔ torch 2.12.0).
+#   - No torchaudio 2.12.0 exists; torchaudio 2.11.x is used (see Torchvision / Torchaudio
+#     under GROUND TRUTH SOURCES). torchvision still pairs (0.27.0 ↔ torch 2.12.0).
 #   Source: https://github.com/pytorch/pytorch/releases/tag/v2.12.0
 #
 # Torch 2.12.1 changes (patch release; NOT a copy of the 2.12.0 row):
@@ -851,8 +861,8 @@ Torch and CUDA Compatibility
 #     cudnn_windows is omitted.
 #   - Triton pin 3.9.0, marker python_version < "3.16"; sympy>=1.13.3.
 #   - torchvision 0.29.2 (torch>=2.14.0) and torchaudio 2.11.1 (torch>=2.11), both
-#     py3-none and published only on cu132/cu134. Do NOT bump 2.14.x to them: neither has
-#     a cu126 or cu130 wheel.
+#     py3-none and published only on cu132/cu134. Do NOT bump 2.14.x to this torchvision:
+#     it has no cu126 or cu130 wheel. torchaudio 2.11.1 is right on 2.14.x's cu132 rows only.
 #   - No FA2 or xformers build exists for torch 2.15, and bitsandbytes reaches CUDA 13.4 only from 0.51.0.
 #   Source: https://github.com/pytorch/pytorch/releases/tag/v2.15.0
 #
@@ -871,7 +881,7 @@ Torch and CUDA Compatibility
 #   - torchvision 0.29.1 pins torch>=2.14.0, NOT ==2.14.1. Every earlier torchvision in
 #     this file pinned its torch exactly, so read the pin rather than infer it. Checked on
 #     PyPI and on the cu126/cu132 index wheels, which carry the same >= pin.
-#   - No torchaudio release; still 2.11.0.
+#   - No torchaudio release; 2.11.0 is used, 2.11.1 on cu132.
 #   Source: https://github.com/pytorch/pytorch/releases/tag/v2.14.1
 #
 # Torch 2.14.0 changes:
@@ -886,7 +896,7 @@ Torch and CUDA Compatibility
 #   - Tag v2.14.0 and branch release/2.14 are byte-identical; no P16 drift this time.
 #   - Triton pin 3.8.0; sympy>=1.13.3; torchvision 0.29.0 pins torch==2.14.0.
 #   - PyPI default remains cu130 (CUDA_STABLE = "13.0").
-#   - No torchaudio release; still 2.11.0, maintenance mode since then.
+#   - No torchaudio release; 2.11.0 is used, 2.11.1 on cu132.
 #   - TRAP: the release notes say "upgrade the CUDA 12.8, 12.9 and 13.x wheels to cuDNN
 #     9.24", but 2.14.0 ships NEITHER cu128 NOR cu129. That line describes work that
 #     landed before those arches were dropped from the release. The build matrix wins;
@@ -902,7 +912,7 @@ Torch and CUDA Compatibility
 #     release. See P3.
 #   - Triton pin 3.7.1; sympy>=1.13.3; torchvision 0.28.0 pins torch==2.13.0.
 #   - PyPI default remains cu130 (CUDA_STABLE = "13.0").
-#   - No torchaudio release.
+#   - No torchaudio release; 2.11.0 is used, 2.11.1 on cu132.
 #   Source: https://github.com/pytorch/pytorch/releases/tag/v2.13.0
 #
 # THE cu129-ON-WINDOWS HISTORY (verified by HEAD request against the wheel index).
@@ -926,9 +936,9 @@ Torch and CUDA Compatibility
 
 # "Metapackage" component versions per CUDA release version.
 # Row-per-version (was column-per-version; transposed once the list grew past ~12).
-# COMPLETE for every CUDA release from 11.8.0 onward (42 versions as of 2026-12-09).
+# COMPLETE for every CUDA release from 11.8.0 onward (42 versions as of 2026-12-25).
 # Every value was generated directly from the redistribution JSONs and re-verified
-# (461 values, 0 mismatches, 2026-12-09; class 7). Regenerate rather than hand-edit —
+# (461 values, 0 mismatches, 2026-12-25; class 7). Regenerate rather than hand-edit —
 # see the enumerate command in GROUND TRUTH SOURCES.
 # There is no 12.7.x — NVIDIA never released it. 11.8.0 shows "-" for nvjitlink
 # because nvJitLink did not exist until CUDA 12.0.
@@ -1788,8 +1798,8 @@ ONNX Runtime GPU
   program treats those as any CUDA 12.
 * The install line is `pip install onnxruntime-gpu=={newest}` from PyPI, with a comment to
   import torch first. onnxruntime.preload_dlls() exists from 1.21.0.
-* Re-swept 2026-12-09 (class 10): 21 releases, 42 Python cells, the CUDA major of each from
-  requires_dist and from the wheels at the 1.26.0/1.27.0 boundary, 245 derived cells, 0 mismatches.
+* Re-swept 2026-12-27 (class 10): 21 releases, 42 Python cells, the CUDA major of each from
+  requires_dist and from the wheels of 1.26.0, 1.27.0, 1.28.0 and 1.32.0, 260 derived cells, 0 mismatches.
 * Verified 2026-11-22: every row on both platforms against live PyPI (0 mismatches), 28
   distinct install commands resolved, 168 download wheels resolved, older cells unchanged.
 #

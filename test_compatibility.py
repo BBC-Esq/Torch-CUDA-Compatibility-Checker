@@ -77,21 +77,21 @@ class CompatibilityData:
             {"torch": "2.16.0", "wheel": "cu132", "cuda": "13.2.2", "cudnn": "9.28.1.4", "windows": True},
             {"torch": "2.15.0", "wheel": "cu134", "cuda": "13.4.1", "cudnn": "9.26.0.51", "windows": True},
             {"torch": "2.15.0", "wheel": "cu132", "cuda": "13.2.2", "cudnn": "9.26.0.51", "windows": True},
-            {"torch": "2.14.1", "wheel": "cu132", "cuda": "13.2.2", "cudnn": "9.24.0.43", "windows": True},
+            {"torch": "2.14.1", "wheel": "cu132", "cuda": "13.2.2", "cudnn": "9.24.0.43", "windows": True, "torchaudio": "2.11.1"},
             {"torch": "2.14.1", "wheel": "cu130", "cuda": "13.0.3", "cudnn": "9.24.0.43", "windows": True},
             {"torch": "2.14.1", "wheel": "cu126", "cuda": "12.6.3", "cudnn": "9.10.2.21", "windows": True},
-            {"torch": "2.14.0", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.24.0.43", "windows": True},
+            {"torch": "2.14.0", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.24.0.43", "windows": True, "torchaudio": "2.11.1"},
             {"torch": "2.14.0", "wheel": "cu130", "cuda": "13.0.3", "cudnn": "9.24.0.43", "windows": True},
             {"torch": "2.14.0", "wheel": "cu126", "cuda": "12.6.3", "cudnn": "9.10.2.21", "windows": True},
-            {"torch": "2.13.0", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.20.0.48", "windows": True},
+            {"torch": "2.13.0", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.20.0.48", "windows": True, "torchaudio": "2.11.1"},
             {"torch": "2.13.0", "wheel": "cu130", "cuda": "13.0.3", "cudnn": "9.20.0.48", "windows": True},
             {"torch": "2.13.0", "wheel": "cu129", "cuda": "12.9.1", "cudnn": "9.20.0.48", "windows": False, "no_win_reason": "nowheel"},
             {"torch": "2.13.0", "wheel": "cu126", "cuda": "12.6.3", "cudnn": "9.10.2.21", "windows": True},
-            {"torch": "2.12.1", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.20.0.48", "windows": True},
+            {"torch": "2.12.1", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.20.0.48", "windows": True, "torchaudio": "2.11.1"},
             {"torch": "2.12.1", "wheel": "cu130", "cuda": "13.0.2", "cudnn": "9.20.0.48", "windows": True},
             {"torch": "2.12.1", "wheel": "cu129", "cuda": "12.9.1", "cudnn": "9.20.0.48", "windows": False, "no_win_reason": "nowheel"},
             {"torch": "2.12.1", "wheel": "cu126", "cuda": "12.6.3", "cudnn": "9.10.2.21", "windows": True},
-            {"torch": "2.12.0", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.20.0.48", "windows": True},
+            {"torch": "2.12.0", "wheel": "cu132", "cuda": "13.2.1", "cudnn": "9.20.0.48", "windows": True, "torchaudio": "2.11.1"},
             {"torch": "2.12.0", "wheel": "cu130", "cuda": "13.0.2", "cudnn": "9.20.0.48", "windows": True},
             {"torch": "2.12.0", "wheel": "cu126", "cuda": "12.6.3", "cudnn": "9.10.2.21", "windows": True},
             {"torch": "2.11.0", "wheel": "cu130", "cuda": "13.0.2", "cudnn": "9.19.0.56", "windows": True},
@@ -166,15 +166,15 @@ class CompatibilityData:
              "python": ["3.9", "3.10", "3.11", "3.12", "3.13"], "triton": "3.2.0", "triton_compat": ["3.2.0"], "sympy": "==1.13.1"},
         ]
 
-        # NOTE: torchaudio entered maintenance mode after 2.11.0; no 2.12.0 release.
+        # NOTE: torchaudio 2.11 and newer works with every later torch; cu132 rows below 2.15.0 set their own version.
         self.torch_ecosystem = {
             "2.16.0": {"torchvision": "0.29.2", "torchaudio": "2.11.1"},
             "2.15.0": {"torchvision": "0.29.2", "torchaudio": "2.11.1"},
-            "2.14.1": {"torchvision": "0.29.1", "torchaudio": "N/A"},
-            "2.14.0": {"torchvision": "0.29.0", "torchaudio": "N/A"},
-            "2.13.0": {"torchvision": "0.28.0", "torchaudio": "N/A"},
-            "2.12.1": {"torchvision": "0.27.1", "torchaudio": "N/A"},
-            "2.12.0": {"torchvision": "0.27.0", "torchaudio": "N/A"},
+            "2.14.1": {"torchvision": "0.29.1", "torchaudio": "2.11.0"},
+            "2.14.0": {"torchvision": "0.29.0", "torchaudio": "2.11.0"},
+            "2.13.0": {"torchvision": "0.28.0", "torchaudio": "2.11.0"},
+            "2.12.1": {"torchvision": "0.27.1", "torchaudio": "2.11.0"},
+            "2.12.0": {"torchvision": "0.27.0", "torchaudio": "2.11.0"},
             "2.11.0": {"torchvision": "0.26.0", "torchaudio": "2.11.0"},
             "2.10.0": {"torchvision": "0.25.0", "torchaudio": "2.10.0"},
             "2.9.1": {"torchvision": "0.24.1", "torchaudio": "2.9.1"},
@@ -184,6 +184,8 @@ class CompatibilityData:
             "2.7.0": {"torchvision": "0.22.0", "torchaudio": "2.7.0"},
             "2.6.0": {"torchvision": "0.21.0", "torchaudio": "2.6.0"},
         }
+
+        self.torchaudio_no_python = {"2.11.0": ["3.15"]}
 
         # Windows Flash Attention 2 compatibility data
         # Ground truth: release assets from https://github.com/kingbri1/flash-attention/releases
@@ -1296,6 +1298,9 @@ class CompatibilityChecker(QMainWindow):
         tips = {}
         tc = next((r for r in self.data.torch_cuda if r["torch"] == torch_ver and r["cuda"] == cuda_ver), {})
         pt = next((p for p in self.data.torch_python_triton if p["torch"] == torch_ver), {})
+        versions["torchaudio"] = tc.get("torchaudio", versions["torchaudio"])
+        no_python = {"torchvision": pt.get("torchvision_no_python", []),
+                     "torchaudio": self.data.torchaudio_no_python.get(versions["torchaudio"], [])}
         for pkg, version in versions.items():
             if version in ("-", "N/A"):
                 continue
@@ -1305,8 +1310,8 @@ class CompatibilityChecker(QMainWindow):
             elif pkg in tc.get("ecosystem_missing", []):
                 tips[pkg] = (f"No {pkg} {version} wheel exists on the {tc['wheel']} index yet, so the install\n"
                              f"command leaves {pkg} out. torch itself installs.")
-            elif pkg == "torchvision" and python_ver in pt.get("torchvision_no_python", []):
-                tips[pkg] = (f"torchvision {version} has no Python {python_ver} wheel, so the install command\n"
+            elif python_ver in no_python[pkg]:
+                tips[pkg] = (f"{pkg} {version} has no Python {python_ver} wheel, so the install command\n"
                              f"leaves it out. torch itself installs.")
         return (*("N/A" if pkg in tips else versions[pkg] for pkg in ("torchvision", "torchaudio")), tips)
 
@@ -1447,8 +1452,8 @@ class CompatibilityChecker(QMainWindow):
 
         lines = []
         lines.append(f"# PyTorch {torch_ver} + CUDA {cuda_ver} ({moniker})")
-        # Omit components with no matching release (e.g. torchaudio is "N/A" for
-        # torch 2.12.0 since torchaudio entered maintenance mode after 2.11.0).
+        # Omit components with no wheel for this row (e.g. torchaudio is "N/A" for
+        # torch 2.16.0 on cu135).
         pkgs = [f"torch=={torch_ver}"]
         if torchvision_ver not in ("N/A", "-", ""):
             pkgs.append(f"torchvision=={torchvision_ver}")
