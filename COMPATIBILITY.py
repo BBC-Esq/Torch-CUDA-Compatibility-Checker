@@ -785,7 +785,7 @@ Torch and CUDA Compatibility
   (class 1); the cuDNN column from each wheel's own metadata on 2026-12-23, 50/50 rows
   through torch 2.16.0 (class 3); the Windows wheels' bundled cuDNN on 2026-12-15, 42/42
   rows through torch 2.15.0 against 97 cuDNN wheels (class 2); the generated install
-  commands on 2026-12-13 (class 9).
+  commands on 2026-12-29 (class 9).
 * The three torch 2.16.0 rows were measured when they were added, 2026-12-20: Windows and
   Linux wheels for every Python by HEAD, the CUDA and cuDNN pins for both platforms from
   the metadata, the Windows wheels opened (no cuDNN DLL in any of the three), and the
@@ -1885,7 +1885,7 @@ Transformers
   everything. The next torch_min bump will start removing releases from the oldest torch rows.
 * 5.27.1 (2026-12-11) replaced 5.27.0 on 2026-12-15; its torch, Python and peft floors, read
   from its wheel, are identical. 50 stable 5.x releases, 28 minors.
-* Verified 2026-12-09 from the wheels of all 49 stable 5.x releases: torch_min and python_min
+* Verified 2026-12-31 from the wheels of all 50 stable 5.x releases: torch_min and python_min
   agree with PyPI metadata on every one; peft_min is MIN_PEFT_VERSION on all 28 rows (six
   rows were corrected 2026-12-03). Every cell and install line re-checked against live PyPI (class 11).
 #
