@@ -1621,7 +1621,7 @@ Xformers
   — that is expected, not a defect.
 * The xformers list is complete from the 0.0.29.post2 floor onward (audited 2026-08-29).
 * xformers and bitsandbytes matrix values (torch, CUDA, FA2 range, Python) re-derived
-  2026-12-11: 0 mismatches apart from the cu118 Linux cells, added that day (class 8).
+  2027-01-01: 0 mismatches, the cu118 Linux cells included (class 8).
 
 
 **************
